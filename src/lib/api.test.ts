@@ -18,6 +18,14 @@ test('recusa chave errada, ausente ou mal formatada', () => {
   assert.deepEqual(autorizar('Bearer outra-chave', HASH), { ok: false, status: 401, erro: 'Chave inválida.' });
 });
 
+test('cada sistema com a sua chave: vale qualquer uma das configuradas', () => {
+  const outra = 'tka_chave-do-portal-com-tamanho-suficiente';
+  assert.equal(autorizar(`Bearer ${outra}`, HASH, hashDaChave(outra)).ok, true);
+  assert.equal(autorizar(`Bearer ${CHAVE}`, HASH, hashDaChave(outra)).ok, true);
+  assert.equal(autorizar(`Bearer ${outra}`, undefined, hashDaChave(outra)).ok, true);
+  assert.equal(autorizar('Bearer nenhuma', HASH, hashDaChave(outra)).ok, false);
+});
+
 test('sem hash configurado, a API fica desligada para todos', () => {
   for (const h of [undefined, '', 'nao-e-hash']) {
     const r = autorizar(`Bearer ${CHAVE}`, h);

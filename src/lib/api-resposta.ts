@@ -1,8 +1,11 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { autorizar } from './api';
 
 /* Respostas padrão da API de integração. Nada de cache: as respostas podem trazer senha provisória. */
 
-export { autorizar } from './api';
+/** Chaves aceitas: a do RPA e a do Portal do RH */
+export const autorizarIntegracao = (req: NextRequest) =>
+  autorizar(req.headers.get('authorization'), process.env.API_RPA_CHAVE_HASH, process.env.API_PORTAL_RH_CHAVE_HASH);
 
 export const erroJson = (status: number, erro: string, campo?: string) =>
   NextResponse.json(campo ? { erro, campo } : { erro }, { status, headers: { 'Cache-Control': 'no-store' } });

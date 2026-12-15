@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { z } from 'zod';
 import bcrypt from 'bcryptjs';
-import { autorizar, enderecoLogin, erroJson } from '@/lib/api-resposta';
+import { autorizarIntegracao, enderecoLogin, erroJson } from '@/lib/api-resposta';
 import { db } from '@/lib/db';
 import { senhaProvisoria } from '@/lib/senha';
 
@@ -13,7 +13,7 @@ import { senhaProvisoria } from '@/lib/senha';
 const Corpo = z.object({ email: z.email('Informe um e-mail válido.').trim().toLowerCase().max(200) });
 
 export async function POST(req: NextRequest) {
-  const a = autorizar(req.headers.get('authorization'), process.env.API_RPA_CHAVE_HASH);
+  const a = autorizarIntegracao(req);
   if (!a.ok) return erroJson(a.status, a.erro);
 
   const dados = await req.json().catch(() => null);
