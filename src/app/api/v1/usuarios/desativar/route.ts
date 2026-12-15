@@ -18,8 +18,14 @@ export async function POST(req: NextRequest) {
   if (!p.success) return erroJson(400, p.error.issues[0].message, 'email');
 
   const u = await db.usuario.findUnique({ where: { email: p.data.email }, select: { id: true, nome: true, email: true, cargo: true, ativo: true } });
-  // Conta da equipe ou do RH não é tocada pela API; a resposta é a mesma de "não encontrado" para não revelar quem existe
-  if (!u || u.cargo !== 'colaborador') return erroJson(404, 'Nenhum colaborador com este e-mail.', 'email');
+  if (!u) return erroJson(404, 'Nenhuma conta com este e-mail.', 'email');
+  // Conta da equipe ou do RH não é tocada pela API. Aqui a resposta precisa ser diferente de "não encontrado":
+  // quem desliga a pessoa tem que saber que o acesso continua de pé.
+  if (u.cargo !== 'colaborador') {
+    return u.ativo
+      ? erroJson(403, 'Conta da equipe ou do RH: desative pela tela Usuários e cargos.', 'email')
+      : NextResponse.json({ usuario: { id: u.id, nome: u.nome, email: u.email }, status: 'ja_desativado' }, { headers: { 'Cache-Control': 'no-store' } });
+  }
 
   if (u.ativo) await db.usuario.update({ where: { id: u.id }, data: { ativo: false } });
   return NextResponse.json(

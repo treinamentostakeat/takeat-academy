@@ -211,7 +211,7 @@ Resposta `200 OK`:
 }
 ```
 
-`status` é `desativado` ou `ja_desativado`. Erros: `400` (e-mail inválido), `401` (chave) e `404` (nenhum colaborador com este e-mail; contas de RH e da equipe também respondem `404`).
+`status` é `desativado` ou `ja_desativado`. Erros: `400` (e-mail inválido), `401` (chave), `403` (conta da equipe ou do RH, que só é desativada pela tela **Usuários e cargos**) e `404` (nenhuma conta com este e-mail).
 
 ## Andamento nas trilhas
 
